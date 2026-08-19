@@ -1,11 +1,28 @@
 from typing import Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 
 class ResearchRequest(BaseModel):
     target_url: str
     seller_offering: str
+
+
+class WebsiteExtractionRequest(BaseModel):
+    url: str = Field(min_length=1, max_length=2048)
+
+
+class WebsiteExtractionResult(BaseModel):
+    source_url: str
+    final_url: str
+    title: str | None = None
+    description: str | None = None
+    language: str | None = None
+    content: str
+    content_length: int
+    truncated: bool
+    http_status: int
+    content_type: str
 
 
 class Source(BaseModel):
