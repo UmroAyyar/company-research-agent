@@ -25,6 +25,93 @@ class WebsiteExtractionResult(BaseModel):
     content_type: str
 
 
+class ExternalResearchRequest(BaseModel):
+    target_url: str = Field(min_length=1, max_length=2048)
+
+
+class ExternalEvidence(BaseModel):
+    title: str
+    url: str
+    source_type: Literal["external"] = "external"
+    content: str
+    publication_date: str | None = None
+    research_category: str
+
+
+class ExternalResearchResult(BaseModel):
+    target_url: str
+    company_name: str
+    evidence: list[ExternalEvidence]
+
+
+ResearchPriority = Literal["high", "medium", "low"]
+IntelligenceType = Literal["baseline", "seller_specific"]
+
+
+class PlanResearchArea(BaseModel):
+    name: str
+    intelligence_type: IntelligenceType
+    purpose: str
+    priority: ResearchPriority
+
+
+class PlanTargetRole(BaseModel):
+    role: str
+    buying_role: Literal[
+        "economic_buyer",
+        "champion",
+        "technical_evaluator",
+        "end_user",
+        "potential_blocker",
+    ]
+    reason_to_investigate: str
+
+
+class PlanSearchQuery(BaseModel):
+    query: str
+    research_area: str
+    purpose: str
+    priority: ResearchPriority
+    intelligence_type: IntelligenceType
+
+
+class ResearchPlan(BaseModel):
+    company_name: str
+    seller_offering_summary: str
+    research_objective: str
+    priority_research_areas: list[PlanResearchArea]
+    target_roles: list[PlanTargetRole]
+    pain_hypotheses: list[str]
+    trigger_hypotheses: list[str]
+    technology_signals_to_find: list[str]
+    search_queries: list[PlanSearchQuery] = Field(min_length=12, max_length=20)
+
+
+SourceQuality = Literal[
+    "first_party_official",
+    "high_quality_news",
+    "professional_business",
+    "job_career",
+    "community_forum",
+    "unknown",
+]
+
+
+class PlannedExternalEvidence(ExternalEvidence):
+    research_area: str
+    search_purpose: str
+    intelligence_type: IntelligenceType
+    priority: ResearchPriority
+    source_quality: SourceQuality
+
+
+class PlannedExternalResearchResult(BaseModel):
+    target_url: str
+    company_name: str
+    plan: ResearchPlan
+    evidence: list[PlannedExternalEvidence]
+
+
 class Source(BaseModel):
     id: str
     title: str
